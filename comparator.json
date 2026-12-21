@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Erdos833.erdos_833",
+    "Erdos833.erdos_833.variants.erdos_lovasz_explicit",
+    "Erdos833.erdos_833.variants.fano_nonvacuity",
+    "Erdos833.erdos_833.variants.degree_one_two_colorable"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+title: "Erdős Problem #833 (JSP-000689): Exponential Maximum-Degree Lower Bound for 3-Chromatic Uniform Hypergraphs in Lean 4"
+message: "If you use this formalization, please cite it using the metadata from this file."
+type: software
+license: Apache-2.0
+authors:
+  - given-names: Tyler
+    family-names: Wildberger
+    orcid: "https://orcid.org/0009-0004-8896-0539"
+repository-code: "https://github.com/TWildberger/erdos-833-hypergraph-degree"
+keywords:
+  - Lean 4
+  - Mathlib
+  - formalized mathematics
+  - hypergraphs
+  - Lovasz Local Lemma
+  - chromatic number
+  - Erdos problems
+  - Paul Erdos
+  - Laszlo Lovasz
+abstract: >-
+  Unconditional, sorry-free, native_decide-free, custom-axiom-free stock-Mathlib Lean 4.36.0
+  formalization of Erdős Problem #833 (JSP-000689, Erdős and Lovász 1975, matching
+  FormalConjectures/ErdosProblems/833.lean verbatim): proving via a MeasureTheory-free
+  finite-combinatorial Symmetric Lovász Local Lemma over uniform Boolean colorings that every
+  3-chromatic (and more generally non-2-colorable) r-uniform hypergraph (r >= 2) on Fin n has a
+  vertex of degree at least 2^(r - 1) / (4 * r) and hence at least (1 + c)^r for c = 1 / 20 > 0,
+  together with the 3-chromatic 3-uniform Fano plane PG(2, 2) non-vacuity witness and maximum-degree
+  <= 1 two-colorability sharpness.
