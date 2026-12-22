@@ -2,21 +2,25 @@
 
 **Author:** Tyler Wildberger (Independent Researcher, ORCID: `0009-0004-8896-0539`, `https://twildberger.ai`)  
 **Mathematical Credit:** Paul Erdős and László Lovász (1975)  
-**Target Specification:** `FormalConjectures/ErdosProblems/833.lean` & `Challenge.lean` (`Finset.IsUniform`, `Finset.HypergraphColorable`, `Finset.HasHypergraphChromaticNumber`, `Finset.hypergraphDegree`) · `JSP-000689` (Erdős Problem #833)
+**Target Specification:** Local `Challenge.lean` (incorporating `Finset.IsUniform`, `Finset.HypergraphColorable`, `Finset.HasHypergraphChromaticNumber`, `Finset.hypergraphDegree`, and `Erdos833.erdos_833` verbatim from `google-deepmind/formal-conjectures` @ `7db2ea3b91bfbd0ab620215163e6c488bbb916d5`, plus three local companion theorems)
 
 ---
 
 ## 1. Mathematical Overview of Erdős Problem #833
 
-A finite hypergraph $H \subseteq \binom{V}{r}$ is **$r$-uniform** if every hyperedge $e \in H$ has $|e| = r$, and is **$k$-colorable** (Property B when $k = 2$) if there exists a vertex coloring $c : V \to \{0, \dots, k - 1\}$ under which no hyperedge $e \in H$ is monochromatic. Its chromatic number is $\chi(H) = 3$ when $H$ admits a proper $3$-coloring but no proper $j$-coloring for $j < 3$ (i.e., $H$ is non-empty, has no singleton edges, and fails Property B).
+A finite hypergraph $H \subseteq \binom{V}{r}$ is **$r$-uniform** if every hyperedge $e \in H$ has $|e| = r$, and is **$k$-colorable** (`H.HypergraphColorable k`, Property B when $k = 2$) if there exists a vertex coloring $c : V \to \{0, \dots, k - 1\}$ under which no hyperedge $e \in H$ is monochromatic. Its chromatic number is **exact chromatic number $3$** (`H.HasHypergraphChromaticNumber 3`) when two conditions both hold:
+1. $H$ admits a proper $3$-coloring (`H.HypergraphColorable 3`), and
+2. every smaller palette $j < 3$ fails to properly color $H$ (`∀ j < 3, ¬ H.HypergraphColorable j`).
+
+*(Requiring a proper $3$-coloring alongside the failure of every smaller palette $j < 3$ is essential: a non-empty hypergraph with no singleton edges that fails $2$-colorability can have chromatic number strictly larger than $3$, such as the complete $3$-uniform hypergraph $K_7^{(3)}$ on seven vertices, which requires four colors.)*
 
 Erdős asked (no later than 1971; Problem #833 on [erdosproblems.com/833](https://www.erdosproblems.com/833) and `JSP-000689` in The Justin Sun Prize catalog) whether there exists an absolute constant $c > 0$ such that for every $r \ge 2$, every $3$-chromatic $r$-uniform hypergraph $H$ contains a vertex of degree at least $(1 + c)^r$.
 
-In their landmark 1975 Keszthely colloquium paper (*Problems and results on 3-chromatic hypergraphs and some related questions*), Erdős and Lovász introduced the **Lovász Local Lemma (LLL)** strictly to answer this question in the affirmative:
+In their landmark 1975 Keszthely colloquium paper (*Problems and results on 3-chromatic hypergraphs and some related questions* [ErLo75]), Erdős and Lovász introduced the **Lovász Local Lemma (LLL)** to answer this question in the affirmative (establishing the stronger bound $\Delta(H) > \frac{2^{r-1}}{e r} + \frac{1}{r}$ for non-$2$-colorable $r$-uniform hypergraphs). In this formalization we prove:
 
-1. **Explicit Erdős–Lovász Local Lemma Bound (`Erdos833.erdos_833.variants.erdos_lovasz_explicit`):** Every non-$2$-colorable $r$-uniform hypergraph ($r \ge 2$) on `Fin n` contains a vertex $v$ belonging to at least
+1. **Explicit Local Lemma Lower Bound (`Erdos833.erdos_833.variants.erdos_lovasz_explicit`):** Every non-$2$-colorable $r$-uniform hypergraph ($r \ge 2$) on `Fin n` contains a vertex $v$ belonging to at least
    $$\deg_H(v) \ge \frac{2^{r-1}}{4 r}$$
-   hyperedges (in fact $> \frac{2^{r-1}}{e r} + \frac{1}{r}$).
+   hyperedges (using the elementary lower bound $(1 - \frac{1}{d+1})^d > \frac{1}{4}$ in place of $e^{-1}$).
 2. **All-$r \ge 2$ Exponential Degree Bound (`Erdos833.erdos_833`):** Taking the explicit constant $c = \frac{1}{20} > 0$:
    - For $2 \le r \le 7$, if every vertex had degree $\le 1$, all hyperedges in $H$ would be pairwise vertex-disjoint of size $r \ge 2$ and hence $2$-colorable (`Erdos833.erdos_833.variants.degree_one_two_colorable`); thus $\Delta(H) \ge 2 > (21/20)^7 \ge (1 + c)^r$.
    - For $r \ge 8$, elementary induction shows $(21/20)^r \le \frac{2^{r-1}}{4 r}$ (with base $(21/20)^8 < 2 < 4 = \frac{2^7}{32}$ and step multiplier $\frac{2r}{r+1} \ge \frac{16}{9} > \frac{21}{20}$), so $\Delta(H) \ge \frac{2^{r-1}}{4 r} \ge (1 + c)^r$.
@@ -61,9 +65,10 @@ Applying the global product bound from $\emptyset$ to $H$ yields $|\mathrm{Good}
 
 ## 3. Specification & Non-Vacuity Audit (`Challenge.lean` vs. `Solution.lean`)
 
-| Specification Check | Formal Mechanism Audited | Machine-Checked Status |
+| Specification Check | Mechanism & Scope | Status |
 | :--- | :--- | :--- |
-| **Upstream `FormalConjectures` Fidelity** | `Erdos833.erdos_833`, `Finset.IsUniform`, `Finset.HypergraphColorable`, `Finset.HasHypergraphChromaticNumber`, and `Finset.hypergraphDegree` match `FormalConjectures/ErdosProblems/833.lean` verbatim. | Byte-for-byte declaration-skeleton parity enforced at compile time in `Audit.lean`. |
-| **Hypothesis Non-Vacuity (`χ = 3`)** | `Erdos833.erdos_833.variants.fano_nonvacuity` constructs a concrete $3$-uniform hypergraph on `Fin 7` satisfying `HasHypergraphChromaticNumber 3`. | Proved in `Solution.lean` (`PG(2, 2)`, uniform degree $3 \ge (21/20)^3$). |
-| **Degree Threshold Non-Triviality** | `Erdos833.erdos_833.variants.degree_one_two_colorable` proves $\Delta(H) \le 1 \implies \mathrm{HypergraphColorable}\; H\; 2$, while `erdos_lovasz_explicit` gives the sharp exponential growth $2^{r-1}/(4r)$. | Proved for all $r \ge 2$ and $n \ge 0$. |
+| **Local `Challenge.lean` vs. `Solution.lean` Comparison** | `Audit.lean` reads local `Challenge.lean` and local `Solution.lean` at elaboration time and checks segment-for-segment declaration parity across all four theorems (without querying external repositories). | Machine-checked at compile time (`Audit.lean`) and by `comparator.json`. |
+| **Upstream `FormalConjectures` Provenance** | `Finset.IsUniform`, `Finset.HypergraphColorable`, `Finset.HasHypergraphChromaticNumber`, and `Finset.hypergraphDegree` (`FormalConjecturesForMathlib/Combinatorics/Hypergraph/Basic.lean`) and `Erdos833.erdos_833` (`FormalConjectures/ErdosProblems/833.lean`) were copied verbatim from `google-deepmind/formal-conjectures` commit `7db2ea3b91bfbd0ab620215163e6c488bbb916d5`; the three `Erdos833.erdos_833.variants.*` theorems are local companion declarations introduced in `Challenge.lean`. | Verified against upstream revision `7db2ea3b91bfbd0ab620215163e6c488bbb916d5`. |
+| **Hypothesis Non-Vacuity (`χ = 3`)** | `Erdos833.erdos_833.variants.fano_nonvacuity` constructs a concrete $3$-uniform hypergraph on `Fin 7` satisfying `HasHypergraphChromaticNumber 3` (proper $3$-coloring exists and every palette $j < 3$ fails). | Proved in `Solution.lean` (`PG(2, 2)`, uniform degree $3 \ge (21/20)^3$). |
+| **Explicit Lower Bound & Small-Degree Boundary** | `Erdos833.erdos_833.variants.degree_one_two_colorable` proves $\Delta(H) \le 1 \implies \mathrm{HypergraphColorable}\; H\; 2$, while `erdos_lovasz_explicit` establishes the explicit exponential lower bound $\deg_H(v) \ge 2^{r-1}/(4r)$. | Proved for all $r \ge 2$ and $n \ge 0$. |
 | **Axiom & Kernel Hygiene** | Compile-time `Audit.lean` (`collectAxioms`) + external `leanchecker --fresh Solution`. | Strictly `[propext, Classical.choice, Quot.sound]`; `0` `sorryAx`, `0` `Lean.ofReduceBool` / `native_decide`. |

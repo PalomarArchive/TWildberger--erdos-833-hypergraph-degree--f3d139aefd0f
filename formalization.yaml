@@ -5,16 +5,20 @@ project:
     Unconditional Lean 4.36.0 stock-Mathlib formalization of Erdős Problem #833 (JSP-000689:
     Exponential Maximum-Degree Lower Bound for 3-Chromatic Uniform Hypergraphs), proved via a
     self-contained, MeasureTheory-free finite-combinatorial Symmetric Lovász Local Lemma over
-    uniform Boolean colorings (V -> Bool). Matches Finset.IsUniform, Finset.HypergraphColorable,
+    uniform Boolean colorings (V -> Bool). Copies Finset.IsUniform, Finset.HypergraphColorable,
     Finset.HasHypergraphChromaticNumber, and Finset.hypergraphDegree (from
     FormalConjecturesForMathlib/Combinatorics/Hypergraph/Basic.lean) and Erdos833.erdos_833 (from
-    FormalConjectures/ErdosProblems/833.lean) verbatim and proves unconditionally:
+    FormalConjectures/ErdosProblems/833.lean) verbatim from google-deepmind/formal-conjectures
+    commit 7db2ea3b91bfbd0ab620215163e6c488bbb916d5, adds three local companion declarations in
+    Challenge.lean, and proves unconditionally in Solution.lean:
     (1) Erdos833.erdos_833 (Erdős & Lovász 1975): there exists an absolute constant c > 0 (explicitly
-    witnessed at c = 1 / 20) such that for every r >= 2 and every 3-chromatic r-uniform hypergraph H
-    on Fin n, some vertex v : Fin n belongs to at least (1 + c)^r hyperedges;
-    (2) Erdos833.erdos_833.variants.erdos_lovasz_explicit (Erdős & Lovász 1975): for every r >= 2
-    and every non-2-colorable r-uniform hypergraph H on Fin n, some vertex v : Fin n belongs to at
-    least 2^(r - 1) / (4 * r) hyperedges;
+    witnessed at c = 1 / 20) such that for every r >= 2 and every r-uniform hypergraph H on Fin n
+    with exact chromatic number 3 (a proper 3-coloring exists and every smaller palette j < 3 fails),
+    some vertex v : Fin n belongs to at least (1 + c)^r hyperedges;
+    (2) Erdos833.erdos_833.variants.erdos_lovasz_explicit: for every r >= 2 and every non-2-colorable
+    r-uniform hypergraph H on Fin n, some vertex v : Fin n belongs to at least 2^(r - 1) / (4 * r)
+    hyperedges (an elementary corollary of the stronger > 2^(r - 1) / (e * r) + 1 / r inequality in
+    Erdős & Lovász 1975);
     (3) Erdos833.erdos_833.variants.fano_nonvacuity: explicit 7-point, 7-line 3-uniform projective
     plane PG(2, 2) on Fin 7 certifying non-vacuity of IsUniform 3 and HasHypergraphChromaticNumber 3
     with 3-regular vertex degrees (proved non-2-colorable via projective first/second-moment
@@ -44,10 +48,20 @@ sources:
   id: https://www.erdosproblems.com/833
   location: 'Infinite and Finite Sets (Colloq., Keszthely, 1973), Vol. II, Colloq. Math. Soc. János Bolyai, Vol. 10, North-Holland, Amsterdam (1975), 609-627'
   note: >-
-    Introduces the Lovász Local Lemma and proves that every non-2-colorable (in particular, every
-    3-chromatic) r-uniform hypergraph (r >= 2) has a vertex of degree at least 2^(r - 1) / (4 * r),
-    and hence at least (1 + c)^r for an absolute constant c > 0 (Erdos833.erdos_833,
-    Erdos833.erdos_833.variants.erdos_lovasz_explicit).
+    Introduces the Lovász Local Lemma and proves that every non-2-colorable r-uniform hypergraph
+    (r >= 2) has a vertex of degree > 2^(r - 1) / (e * r) + 1 / r; this package formalizes the
+    resulting lower bound 2^(r - 1) / (4 * r) (Erdos833.erdos_833.variants.erdos_lovasz_explicit)
+    and deduces the all-(r >= 2) exponential bound (1 + c)^r at c = 1 / 20 for hypergraphs with
+    exact chromatic number 3 (Erdos833.erdos_833).
+related_formalizations:
+- id: https://github.com/google-deepmind/formal-conjectures/blob/7db2ea3b91bfbd0ab620215163e6c488bbb916d5/FormalConjectures/ErdosProblems/833.lean
+  relationship: formalizes_conjecture_from
+  note: >-
+    Finset.IsUniform, Finset.HypergraphColorable, Finset.HasHypergraphChromaticNumber, and
+    Finset.hypergraphDegree (from FormalConjecturesForMathlib/Combinatorics/Hypergraph/Basic.lean)
+    and Erdos833.erdos_833 (from FormalConjectures/ErdosProblems/833.lean) are copied verbatim from
+    google-deepmind/formal-conjectures at commit 7db2ea3b91bfbd0ab620215163e6c488bbb916d5; the three
+    Erdos833.erdos_833.variants.* theorems are local companion declarations added in Challenge.lean.
 status:
   scope: >-
     Complete unconditional proofs of Erdos833.erdos_833,
@@ -68,40 +82,42 @@ automation:
     - Gemini 3 Pro
     framework: Google Antigravity
     tool_setup: >-
-      Lean 4.36.0 stock-Mathlib formalization verified via compile-time Audit.lean axiom and
-      declaration-skeleton parity check plus external leanchecker --fresh Solution replay.
+      Lean 4.36.0 stock-Mathlib formalization verified via local compile-time Audit.lean axiom and
+      Challenge-vs-Solution declaration-skeleton parity check plus external leanchecker --fresh
+      Solution replay.
 fidelity:
   divergences: []
 review:
   status: >-
-    Reviewed for verbatim definition and theorem-signature alignment with
-    FormalConjectures/ErdosProblems/833.lean and Challenge.lean, MeasureTheory-free
-    finite-combinatorial Lovász Local Lemma proof over stock Mathlib v4.36.0, non-vacuity witness
-    via the 3-chromatic Fano plane PG(2, 2), zero native_decide hygiene, and standard axiom
-    footprint [propext, Classical.choice, Quot.sound].
+    Reviewed for verbatim alignment of Finset.{IsUniform,HypergraphColorable,HasHypergraphChromaticNumber,hypergraphDegree}
+    and Erdos833.erdos_833 with google-deepmind/formal-conjectures commit
+    7db2ea3b91bfbd0ab620215163e6c488bbb916d5, local Challenge.lean vs Solution.lean parity via
+    Audit.lean, MeasureTheory-free finite-combinatorial Lovász Local Lemma proof of the
+    2^(r - 1) / (4 * r) lower bound, non-vacuity witness via the 3-chromatic Fano plane PG(2, 2),
+    zero native_decide hygiene, and standard axiom footprint [propext, Classical.choice, Quot.sound].
   reviewers:
   - Tyler Wildberger
 alignment:
   namespace: Erdos833
   statements:
-  - source: 'Erdős Problem #833 (Erdős & Lovász 1975, Colloq. Math. Soc. János Bolyai 10, 609-627)'
+  - source: 'Erdős Problem #833 (Erdős & Lovász 1975, Colloq. Math. Soc. János Bolyai 10, 609-627; FormalConjectures/ErdosProblems/833.lean @ 7db2ea3b91bfbd0ab620215163e6c488bbb916d5)'
     lean: Erdos833.erdos_833
     module: Solution
     status: proved
-    note: Proves existence of c > 0 (c = 1/20) such that every 3-chromatic r-uniform hypergraph (r >= 2) has a vertex of degree >= (1 + c)^r.
-  - source: 'Erdős & Lovász (1975), explicit Local Lemma degree lower bound 2^(r - 1) / (4 * r)'
+    note: Proves existence of c > 0 (c = 1/20) such that every r-uniform hypergraph (r >= 2) with exact chromatic number 3 has a vertex of degree >= (1 + c)^r.
+  - source: 'Local companion corollary of Erdős & Lovász (1975): explicit Local Lemma degree lower bound 2^(r - 1) / (4 * r)'
     lean: Erdos833.erdos_833.variants.erdos_lovasz_explicit
     module: Solution
     status: proved
     note: Every non-2-colorable r-uniform hypergraph (r >= 2) on Fin n contains a vertex of degree >= 2^(r - 1) / (4 * r).
-  - source: 'Fano projective plane PG(2, 2) 3-chromatic 3-uniform non-vacuity witness'
+  - source: 'Local companion witness: Fano projective plane PG(2, 2) 3-chromatic 3-uniform non-vacuity witness'
     lean: Erdos833.erdos_833.variants.fano_nonvacuity
     module: Solution
     status: proved
     note: Explicit 7-point, 7-line 3-uniform hypergraph on Fin 7 with HasHypergraphChromaticNumber 3 and uniform degree 3.
-  - source: 'Disjoint-hyperedge small-degree boundary (Delta(H) <= 1 implies 2-colorability)'
+  - source: 'Local companion lemma: disjoint-hyperedge small-degree boundary (Delta(H) <= 1 implies 2-colorability)'
     lean: Erdos833.erdos_833.variants.degree_one_two_colorable
     module: Solution
     status: proved
     note: Every r-uniform hypergraph (r >= 2) of maximum degree <= 1 is 2-colorable.
-acknowledgements: Mathlib, Lean 4, Paul Erdős, and László Lovász.
+acknowledgements: Mathlib, Lean 4, The Formal Conjectures Authors, Paul Erdős, and László Lovász.

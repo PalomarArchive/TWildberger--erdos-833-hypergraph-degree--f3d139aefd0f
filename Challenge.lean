@@ -25,23 +25,27 @@ public import Mathlib.Analysis.Asymptotics.Defs
 
 namespace Finset
 
-/-- `H.IsUniform r` means that every hyperedge `e ∈ H` has cardinality `r` (matching
-`FormalConjecturesForMathlib/Combinatorics/Hypergraph/Basic.lean` verbatim). -/
+/-- `H.IsUniform r` means that every hyperedge `e ∈ H` has cardinality `r` (copied verbatim from
+`FormalConjecturesForMathlib/Combinatorics/Hypergraph/Basic.lean` in
+`google-deepmind/formal-conjectures` @ `7db2ea3b91bfbd0ab620215163e6c488bbb916d5`). -/
 def IsUniform {V : Type*} (H : Finset (Finset V)) (r : ℕ) : Prop :=
   ∀ e ∈ H, e.card = r
 
 /-- `H.HypergraphColorable k` means that `V` admits a `k`-coloring with no monochromatic hyperedge
-in `H` (matching `FormalConjecturesForMathlib/Combinatorics/Hypergraph/Basic.lean` verbatim). -/
+in `H` (copied verbatim from `FormalConjecturesForMathlib/Combinatorics/Hypergraph/Basic.lean` in
+`google-deepmind/formal-conjectures` @ `7db2ea3b91bfbd0ab620215163e6c488bbb916d5`). -/
 def HypergraphColorable {V : Type*} (H : Finset (Finset V)) (k : ℕ) : Prop :=
   ∃ c : V → Fin k, ∀ e ∈ H, ∃ x ∈ e, ∃ y ∈ e, c x ≠ c y
 
 /-- `H.HasHypergraphChromaticNumber k` means that `H` is `k`-colorable and not `j`-colorable for any
-`j < k` (matching `FormalConjecturesForMathlib/Combinatorics/Hypergraph/Basic.lean` verbatim). -/
+`j < k` (copied verbatim from `FormalConjecturesForMathlib/Combinatorics/Hypergraph/Basic.lean` in
+`google-deepmind/formal-conjectures` @ `7db2ea3b91bfbd0ab620215163e6c488bbb916d5`). -/
 def HasHypergraphChromaticNumber {V : Type*} (H : Finset (Finset V)) (k : ℕ) : Prop :=
   H.HypergraphColorable k ∧ ∀ j < k, ¬ H.HypergraphColorable j
 
-/-- `H.hypergraphDegree v` is the number of hyperedges `e ∈ H` containing vertex `v` (matching
-`FormalConjecturesForMathlib/Combinatorics/Hypergraph/Basic.lean` verbatim). -/
+/-- `H.hypergraphDegree v` is the number of hyperedges `e ∈ H` containing vertex `v` (copied
+verbatim from `FormalConjecturesForMathlib/Combinatorics/Hypergraph/Basic.lean` in
+`google-deepmind/formal-conjectures` @ `7db2ea3b91bfbd0ab620215163e6c488bbb916d5`). -/
 def hypergraphDegree {V : Type*} [DecidableEq V] (H : Finset (Finset V)) (v : V) : ℕ :=
   #{e ∈ H | v ∈ e}
 
@@ -63,11 +67,11 @@ theorem erdos_833 :
         ∃ v : Fin n, (1 + c) ^ r ≤ (H.hypergraphDegree v : ℝ) := by
   sorry
 
-/-- **Explicit Erdős–Lovász Local Lemma Bound (1975) [ErLo75]:**
+/-- **Explicit Local Lemma Degree Lower Bound (`2^(r - 1) / (4 * r)`):**
 For every $r \ge 2$ and every $r$-uniform hypergraph $H$ on `Fin n` that is not $2$-colorable (in
-particular, whenever $H$ has chromatic number $3$), there exists a vertex $v$ belonging to strictly
-more than $\frac{2^{r-1}}{e r} + \frac{1}{r}$ hyperedges, and therefore at least
-$\frac{2^{r-1}}{4 r}$ hyperedges. -/
+particular, whenever $H$ has chromatic number $3$), this theorem establishes that some vertex $v$
+belongs to at least $\frac{2^{r-1}}{4 r}$ hyperedges. (In [ErLo75], Erdős and Lovász proved the
+stronger inequality $> \frac{2^{r-1}}{e r} + \frac{1}{r}$.) -/
 theorem erdos_833.variants.erdos_lovasz_explicit :
     ∀ r : ℕ, 2 ≤ r →
       ∀ (n : ℕ) (H : Finset (Finset (Fin n))),
@@ -86,7 +90,7 @@ theorem erdos_833.variants.fano_nonvacuity :
       ∀ v : Fin 7, H.hypergraphDegree v = 3 := by
   sorry
 
-/-- **Small-Degree Sharpness Boundary ($\Delta(H) \le 1$ implies $2$-colorability for $r \ge 2$):**
+/-- **Small-Degree Two-Colorability Boundary ($\Delta(H) \le 1$ implies $2$-colorability for $r \ge 2$):**
 Every $r$-uniform hypergraph ($r \ge 2$) of maximum vertex degree at most $1$ consists of pairwise
 vertex-disjoint hyperedges of size $\ge 2$ and is therefore $2$-colorable (so its chromatic number
 cannot be $3$). -/
